@@ -1,4 +1,4 @@
-"""Central de Chamados | Sensia Pampulha — aplicação Streamlit."""
+"""Chamados Sensia | Condomínio Sensia Pampulha — aplicação Streamlit."""
 import os
 import time
 from datetime import datetime, timedelta, timezone
@@ -11,8 +11,10 @@ from backend import (
     send_notification,
 )
 
+TORRES = ("T1", "T2", "T3")
+
 st.set_page_config(
-    page_title="Sensia Pampulha | Central de Chamados", page_icon="🏢",
+    page_title="Chamados Sensia | Sensia Pampulha", page_icon="🏢",
     layout="wide", initial_sidebar_state="collapsed",
 )
 
@@ -20,25 +22,115 @@ st.set_page_config(
 st.markdown(
     """
 <style>
-.block-container {max-width: 1120px; padding-top: 2.0rem; padding-bottom: 2rem;}
-.sensia-hero {
-  background: linear-gradient(120deg, #153d38, #255f51 72%, #487b64);
-  color: #fff; padding: clamp(1.4rem, 4vw, 2.5rem);
-  border-radius: 18px; margin-bottom: 1.4rem;
-  box-shadow: 0 8px 24px rgba(19,61,55,.15);
+/* Fundo claro e discreto, com identidade em verde e tons naturais. */
+[data-testid="stAppViewContainer"] {
+  background-color: #edf3ee;
+  background-image:
+    radial-gradient(ellipse at 8% 0%, rgba(185, 218, 200, .65) 0%, transparent 40%),
+    radial-gradient(ellipse at 100% 45%, rgba(225, 216, 190, .36) 0%, transparent 48%),
+    linear-gradient(150deg, #edf4ef 0%, #f8faf6 57%, #e9f0eb 100%);
+  background-attachment: fixed;
 }
-.sensia-hero p {margin:0; line-height:1.5; color:#e4f5e9;}
-.sensia-hero .eyebrow {font-size:.78rem; font-weight:700; letter-spacing:.14em;
-  color:#d5e9df; text-transform:uppercase; margin-bottom:.5rem;}
-.sensia-hero h1 {color:#fff; padding:0; margin:0 0 .45rem; font-size:clamp(1.7rem, 4vw, 2.6rem);}
-[data-testid="stForm"] {border-radius:14px;}
-[data-testid="stMetric"] {border:1px solid rgba(120,140,130,.2);
-  border-radius:12px; padding:12px;}
+[data-testid="stHeader"] {
+  background: transparent;
+}
+.block-container {
+  max-width: 1120px;
+  padding-top: 2.7rem;
+  padding-bottom: 2.5rem;
+}
+.sensia-hero {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  background: linear-gradient(118deg, #133d35 0%, #24634f 72%, #467c61 100%);
+  color: #fff;
+  padding: clamp(1.5rem, 4vw, 3rem);
+  border: 1px solid rgba(255,255,255,.14);
+  border-radius: 22px;
+  margin-bottom: 1.15rem;
+  box-shadow: 0 16px 36px rgba(19,61,48,.16);
+}
+.sensia-hero::before, .sensia-hero::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border: 1px solid rgba(240,255,241,.16);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.sensia-hero::before {
+  width: 330px; height: 330px; right: -68px; top: -155px;
+  box-shadow: 0 0 0 38px rgba(255,255,255,.035), 0 0 0 77px rgba(255,255,255,.025);
+}
+.sensia-hero::after {
+  width: 250px; height: 250px; right: 92px; bottom: -198px;
+}
+.sensia-hero .eyebrow {
+  font-size: .76rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  color: #dceee4;
+  text-transform: uppercase;
+  margin: 0 0 .65rem;
+}
+.sensia-hero h1 {
+  color: #fff;
+  padding: 0;
+  margin: 0 0 .55rem;
+  font-size: clamp(2rem, 4.5vw, 3.2rem);
+  line-height: 1.12;
+  letter-spacing: -.035em;
+}
+.sensia-hero p {
+  margin: 0;
+  line-height: 1.55;
+  color: #e7f5eb;
+}
+[data-testid="stForm"] {
+  background: rgba(255,255,255,.94);
+  border: 1px solid #dce8de;
+  border-radius: 18px;
+  padding: clamp(1rem, 3vw, 1.6rem);
+  box-shadow: 0 8px 28px rgba(27,68,49,.075);
+}
+[data-testid="stForm"] h4 {
+  color: #245a46;
+  letter-spacing: -.015em;
+}
+[data-testid="stMetric"] {
+  background: rgba(255,255,255,.91);
+  border: 1px solid #dce8de;
+  border-radius: 14px;
+  padding: 14px;
+  box-shadow: 0 5px 16px rgba(27,68,49,.055);
+}
+[data-testid="stFormSubmitButton"] button[kind="primary"],
+[data-testid="stButton"] button[kind="primary"] {
+  background: #286354;
+  border-color: #286354;
+  color: #fff;
+  border-radius: 10px;
+  font-weight: 650;
+  min-height: 44px;
+}
+[data-testid="stFormSubmitButton"] button[kind="primary"]:hover,
+[data-testid="stButton"] button[kind="primary"]:hover {
+  background: #1a4e40;
+  border-color: #1a4e40;
+  color: #fff;
+}
+@media (max-width: 640px) {
+  .block-container { padding-top: 1.6rem; padding-bottom: 1.5rem; }
+  .sensia-hero { border-radius: 16px; padding: 1.5rem; }
+  .sensia-hero::before { right: -220px; }
+  [data-testid="stForm"] { padding: .9rem; border-radius: 14px; }
+}
 </style>
 <div class="sensia-hero">
   <p class="eyebrow">Condomínio Sensia Pampulha</p>
-  <h1>Central de Chamados</h1>
-  <p>Um canal organizado entre moradores, síndico e conselho.</p>
+  <h1>Chamados Sensia</h1>
+  <p>Seu canal direto com a administração do condomínio.</p>
 </div>
 """,
     unsafe_allow_html=True,
@@ -147,7 +239,8 @@ def public_page(db, settings):
         name = st.text_input("Nome completo *", placeholder="Ex.: Maria Silva", max_chars=120, key=key("name"))
         left, right = st.columns(2)
         with left:
-            tower = st.text_input("Torre ou bloco *", placeholder="Ex.: Torre A", max_chars=40, key=key("tower"))
+            tower = st.selectbox("Torre ou bloco *", TORRES, index=None,
+                                 placeholder="Selecione a torre", key=key("tower"))
         with right:
             unit = st.text_input("Apartamento / unidade *", placeholder="Ex.: 302", max_chars=30, key=key("unit"))
         email = st.text_input("E-mail de contato *", placeholder="seuemail@exemplo.com", max_chars=254,
@@ -187,6 +280,8 @@ def public_page(db, settings):
             st.warning("Aguarde 30 segundos após o último registro antes de abrir outro chamado.")
             return
         try:
+            if tower not in TORRES:
+                raise ValidationError("Selecione a torre do seu apartamento: T1, T2 ou T3.")
             payload = new_ticket({
                 "nome": name, "torre": tower, "unidade": unit, "email": email,
                 "categoria": category, "prioridade": priority,
@@ -430,4 +525,4 @@ else:
     admin_page(db, settings)
 
 st.divider()
-st.caption("Sensia Pampulha · Central de chamados · Atendimento pela administração do condomínio.")
+st.caption("Chamados Sensia · Condomínio Sensia Pampulha · Atendimento pela administração.")
